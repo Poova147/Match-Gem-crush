@@ -181,6 +181,18 @@
       </div>
       <p id="msg">Swap adjacent gems to match 3 or more!</p>
 
+      <!-- SHARE BUTTONS — update GAME_URL to your live site -->
+      <div id="share-bar" style="display:none;background:var(--surface);border:1px solid rgba(167,139,250,0.2);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">🎉 Share your score!</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px" id="share-msg-preview"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <button onclick="shareWA()" style="display:flex;align-items:center;gap:6px;background:#25D366;color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-family:Nunito,sans-serif;font-weight:700;cursor:pointer">WhatsApp</button>
+          <button onclick="shareTW()" style="display:flex;align-items:center;gap:6px;background:#1DA1F2;color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-family:Nunito,sans-serif;font-weight:700;cursor:pointer">Twitter / X</button>
+          <button onclick="shareFB()" style="display:flex;align-items:center;gap:6px;background:#1877F2;color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-family:Nunito,sans-serif;font-weight:700;cursor:pointer">Facebook</button>
+          <button onclick="copyLink()" id="copy-btn" style="background:var(--surface2);color:var(--text);border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-family:Nunito,sans-serif;font-weight:700;cursor:pointer">Copy link</button>
+        </div>
+      </div>
+
       <!-- REWARDED AD — replace fakeRewardedAd() with your SDK call -->
       <div class="rewarded-ad-bar">
         <span>🎬 Watch a short video for bonus moves</span>
@@ -452,7 +464,7 @@ function setMsg(t){ document.getElementById('msg').textContent=t; }
 
 function showOverlay(win){
   const isLast=lvlIdx>=LEVELS.length-1;
-  if(win){ sfxWin(); addScore(score,lvlIdx+1); } else { sfxFail(); }
+  if(win){ sfxWin(); addScore(score,lvlIdx+1); showShareBar(score,lvlIdx+1); } else { sfxFail(); }
   document.getElementById('ov-title').textContent=win?(isLast?'🏆 All Levels!':'🎉 Level Complete!'):'😔 Game Over';
   document.getElementById('ov-sub').textContent=`Score: ${score.toLocaleString()} / Target: ${TGT.toLocaleString()}`;
   document.getElementById('overlay').querySelector('button').textContent=win?(isLast?'Play Again':'Next Level ▶'):'Try Again';
@@ -483,6 +495,20 @@ function showRewardedAd(){
     sfxReward(); updateHUD();
   }, 3000);
 }
+
+// ── SHARE ────────────────────────────────────────────────────
+const GAME_URL = "https://yourusername.github.io/gem-crush"; // ← update this!
+function shareText(s, l){ return `💎 I scored ${s.toLocaleString()} points on Level ${l} of Gem Crush!\nCan you beat me? 👉 ${GAME_URL}`; }
+function showShareBar(s, l){
+  const bar = document.getElementById("share-bar");
+  document.getElementById("share-msg-preview").textContent = `💎 ${s.toLocaleString()} pts · Level ${l} · Can you beat me?`;
+  bar.style.display = "block";
+  bar._score = s; bar._level = l;
+}
+function shareWA(){ const b=document.getElementById("share-bar"); window.open("https://wa.me/?text="+encodeURIComponent(shareText(b._score,b._level))); }
+function shareTW(){ const b=document.getElementById("share-bar"); window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(shareText(b._score,b._level))); }
+function shareFB(){ window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(GAME_URL)); }
+function copyLink(){ const b=document.getElementById("share-bar"); navigator.clipboard.writeText(shareText(b._score,b._level)).then(()=>{ const btn=document.getElementById("copy-btn"); btn.textContent="✓ Copied!"; setTimeout(()=>btn.textContent="Copy link",2000); }); }
 
 loadLevel(0);
 </script>
